@@ -12,12 +12,12 @@ struct ContentView: View {
     @State private var previousName: String = ""
     
     @State private var showNewCard = false
-    @State private var newCardScale: CGFloat = 0.6
+    @State private var newCardScale: CGFloat = 0
     @State private var newCardOpacity: Double = 0
     @State private var oldCardScale: CGFloat = 1
     @State private var oldCardOpacity: Double = 1
     @State private var oldCardBlur: CGFloat = 0
-    @State private var newCardBlur: CGFloat = 8
+    @State private var newCardBlur: CGFloat = 4
     
     @State private var isShownWhatIs = true
     @State private var isShownLearnWhy = false
@@ -150,17 +150,34 @@ struct ContentView: View {
                 Spacer()
                 
                 VStack(spacing: 8) {
+                    
+                    // Sharps
                     HStack(spacing: 12) {
                         ForEach(["C#","D#","F#","G#","A#"], id: \.self) { note in
-                            Button(note) {
-                                noteTapped(note)
+                            
+                            // Checking compatibility for Liquid Glass
+                            if #available(iOS 26, *) {
+                                Button(note) {
+                                    noteTapped(note)
+                                }
+                                .padding(20)
+                                .glassEffect()
+                                .font(.title)
+                                .foregroundColor(.primary)
+                            } else {
+                                Button(note) {
+                                    noteTapped(note)
+                                }
+                                .padding(20)
+                                .background(Color.gray.opacity(0.2))
+                                .clipShape(Circle())
+                                .font(.title)
+                                .foregroundColor(.primary)
                             }
-                            .padding(24)
-                            .glassEffect()
-                            .font(.title)
-                            .foregroundColor(.primary)
                         }
                     }
+                    
+                    // Natural notes
                     HStack(spacing: 12) {
                         ForEach(["C","D","E","F","G","A","B"], id: \.self) { note in
                             Button(note) {
@@ -194,7 +211,6 @@ struct ContentView: View {
         } while next.notes == targetChord
         
         // Animations
-        
         previousChord = targetChord
         previousName = chordName
         targetChord = next.notes
@@ -206,18 +222,18 @@ struct ContentView: View {
         oldCardOpacity = 1
         oldCardBlur = 0
 
-        newCardScale = 0.6
+        newCardScale = 0
         newCardOpacity = 0
         newCardBlur = 8
 
-        withAnimation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0.3)) {
-            oldCardScale = 0.95
-            oldCardOpacity = 0
-            oldCardBlur = 8
+        withAnimation(.spring(response: 0.6, dampingFraction: 0.6, blendDuration: 0.3)) {
+                oldCardScale = 0
+                oldCardOpacity = 0
+                oldCardBlur = 4
 
-            newCardScale = 1
-            newCardOpacity = 1
-            newCardBlur = 0
+                newCardScale = 1
+                newCardOpacity = 1
+                newCardBlur = 0
         }
     }
 
@@ -261,7 +277,7 @@ struct ContentView: View {
                 let success = UINotificationFeedbackGenerator()
                 success.notificationOccurred(.success)
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                    pickNewChord()
+                        pickNewChord()
                 }
         }
     }
